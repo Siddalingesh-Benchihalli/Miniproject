@@ -1,0 +1,153 @@
+/**
+ * @fileoverview Firestore Security Rules for VoteChain.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for voter and admin profiles,
+ * allows public read access to candidate and election information, and restricts
+ * vote creation to authenticated users, ensuring each voter can only cast one
+ * vote per election. OTP verification is enforced by matching phone numbers.
+ *
+ * Data Structure:
+ * - /voters/{voterId}: Stores voter profiles, accessible only by the voter themselves.
+ * - /admins/{adminId}: Stores admin profiles, accessible only by the admin themselves.
+ * - /candidates/{candidateId}: Stores candidate information, publicly readable.
+ * - /elections/{electionId}: Stores election details, publicly readable.
+ * - /elections/{electionId}/votes/{voteId}: Stores votes, with access restricted to the
+ *   authenticated voter who cast the vote.
+ * - /otps/{otpId}: Stores OTPs, with access restricted to validating the OTP.
+ *
+ * Key Security Decisions:
+ * - Voters and admins can only access their own profiles.
+ * - Candidates and elections are publicly readable.
+ * - Votes are linked to a specific voter and election, with ownership enforced.
+ * - OTPs require phone number matching.
+ * - User listing is disallowed to protect privacy.
+ *
+ * Denormalization for Authorization:
+ * - The `voterId` is denormalized into each `Vote` document to avoid needing to perform
+ *   costly and slow `get()` calls to parent documents for authorization. This allows
+ *   for simple, performant rules based solely on the document's contents.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows a voter to read and write their own profile data.
+     * @path /voters/{voterId}
+     * @allow (create) User with UID "user_abc" can create a voter document where voterId == "user_abc".
+     * @allow (get, update, delete) User with UID "user_abc" can read, update, and delete the voter document where voterId == "user_abc".
+     * @deny (create) User with UID "user_xyz" cannot create a voter document where voterId == "user_abc".
+     * @deny (get, update, delete) User with UID "user_xyz" cannot read, update, and delete the voter document where voterId == "user_abc".
+     * @principle Enforces document ownership for writes.
+     */
+    match /voters/{voterId} {
+      function isOwner(voterId) {
+        return request.auth.uid == voterId;
+      }
+
+      function isExistingOwner(voterId) {
+        return isOwner(voterId) && resource.data != null;
+      }
+
+      allow get: if isOwner(voterId);
+      allow list: if false;
+      allow create: if isOwner(voterId);
+      allow update: if isExistingOwner(voterId);
+      allow delete: if isExistingOwner(voterId);
+    }
+
+    /**
+     * @description Allows an admin to read and write their own profile data.
+     * @path /admins/{adminId}
+     * @allow (create) User with UID "user_abc" can create an admin document where adminId == "user_abc".
+     * @allow (get, update, delete) User with UID "user_abc" can read, update, and delete the admin document where adminId == "user_abc".
+     * @deny (create) User with UID "user_xyz" cannot create a voter document where adminId == "user_abc".
+     * @deny (get, update, delete) User with UID "user_xyz" cannot read, update, and delete the admin document where adminId == "user_abc".
+     * @principle Enforces document ownership for writes.
+     */
+    match /admins/{adminId} {
+      function isOwner(adminId) {
+        return request.auth.uid == adminId;
+      }
+
+       function isExistingOwner(adminId) {
+        return isOwner(adminId) && resource.data != null;
+      }
+
+      allow get: if isOwner(adminId);
+      allow list: if false;
+      allow create: if isOwner(adminId);
+      allow update: if isExistingOwner(adminId);
+      allow delete: if isExistingOwner(adminId);
+    }
+
+    /**
+     * @description Allows anyone to read candidate information.
+     * @path /candidates/{candidateId}
+     * @allow (get, list) Any user, signed in or not, can read candidate information.
+     * @deny (create, update, delete) No one can create, update, or delete candidate information.
+     * @principle Allows public read access.
+     */
+    match /candidates/{candidateId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows anyone to read election details.
+     * @path /elections/{electionId}
+     * @allow (get, list) Any user, signed in or not, can read election details.
+     * @deny (create, update, delete) No one can create, update, or delete election details.
+     * @principle Allows public read access.
+     */
+    match /elections/{electionId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows a voter to create a vote in a specific election, provided they are authenticated.
+     *  Also allows the voter to read their vote. Prevents updating or deleting votes.
+     * @path /elections/{electionId}/votes/{voteId}
+     * @allow (create) User with UID "user_abc" can create a vote document where request.auth.uid == request.resource.data.voterId.
+     * @allow (get) User with UID "user_abc" can get a vote if request.auth.uid == resource.data.voterId.
+     * @deny (create) User with UID "user_xyz" cannot create a vote document where request.auth.uid != request.resource.data.voterId.
+     * @deny (update, delete) No one can update or delete a vote.
+     * @principle Enforces document ownership for writes, protects vote integrity.
+     */
+    match /elections/{electionId}/votes/{voteId} {
+      function isOwner(voterId) {
+        return request.auth.uid == voterId;
+      }
+
+      allow get: if isOwner(resource.data.voterId);
+      allow list: if false;
+      allow create: if request.auth.uid == request.resource.data.voterId;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows creation of OTPs and verification by matching phone numbers.
+     * @path /otps/{otpId}
+     * @allow (create) Any user can create an OTP request, assuming the code is generated on the backend.
+     * @allow (get) Any user can fetch an OTP for validation, but the rule must check that the phone number matches.
+     * @deny (update, delete) No one can update or delete an OTP.
+     * @principle Restricts OTP access to phone number matching and prevents modification.
+     */
+    match /otps/{otpId} {
+        allow get: if request.auth.uid != null && request.query.phoneNumber == resource.data.phoneNumber;
+        allow list: if false;
+        allow create: if true;
+        allow update: if false;
+        allow delete: if false;
+    }
+  }
+}

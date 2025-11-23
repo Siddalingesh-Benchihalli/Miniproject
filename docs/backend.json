@@ -1,0 +1,386 @@
+
+{
+  "entities": {
+    "Voter": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Voter",
+      "type": "object",
+      "description": "Represents a voter in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the voter entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the voter."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the voter."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the voter.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the voter."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the voter."
+        },
+        "isRegistered": {
+          "type": "boolean",
+          "description": "Indicates whether the voter is registered."
+        },
+        "electionRegion": {
+          "type": "string",
+          "description": "The election region or constituency of the voter."
+        },
+        "nationality": {
+          "type": "string",
+          "description": "Nationality of the voter."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "address",
+        "isRegistered",
+        "electionRegion",
+        "nationality"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents an administrator of the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the admin entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the admin."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the admin."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the admin.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the admin."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phone"
+      ]
+    },
+    "Candidate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Candidate",
+      "type": "object",
+      "description": "Represents a candidate in an election.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the candidate entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the candidate."
+        },
+        "party": {
+          "type": "string",
+          "description": "Political party of the candidate."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Biography of the candidate."
+        },
+        "adharNo": {
+          "type": "string",
+          "description": "Aadhaar number of the candidate."
+        },
+        "voterId": {
+          "type": "string",
+          "description": "Voter ID of the candidate."
+        },
+        "panNo": {
+          "type": "string",
+          "description": "PAN number of the candidate."
+        },
+        "district": {
+          "type": "string",
+          "description": "District of the candidate."
+        },
+        "taluk": {
+          "type": "string",
+          "description": "Taluk of the candidate."
+        },
+        "nativePlace": {
+          "type": "string",
+          "description": "Native place of the candidate."
+        },
+        "nationality": {
+          "type": "string",
+          "description": "Nationality of the candidate."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "party",
+        "bio",
+        "adharNo",
+        "voterId",
+        "panNo",
+        "district",
+        "taluk",
+        "nativePlace",
+        "nationality"
+      ]
+    },
+    "Election": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Election",
+      "type": "object",
+      "description": "Represents an election.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the election entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the election."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date and time of the election.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date and time of the election.",
+          "format": "date-time"
+        },
+        "candidateIds": {
+          "type": "array",
+          "description": "References to Candidates. (Relationship: Election 1:N Candidate)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "startDate",
+        "endDate",
+        "candidateIds"
+      ]
+    },
+    "Vote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vote",
+      "type": "object",
+      "description": "Represents a vote cast in an election.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the vote entity."
+        },
+        "voterId": {
+          "type": "string",
+          "description": "Reference to Voter. (Relationship: Voter 1:N Vote)"
+        },
+        "electionId": {
+          "type": "string",
+          "description": "Reference to Election. (Relationship: Election 1:N Vote)"
+        },
+        "candidateId": {
+          "type": "string",
+          "description": "Reference to Candidate. (Relationship: Candidate 1:N Vote)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the vote was cast.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "voterId",
+        "electionId",
+        "candidateId",
+        "timestamp"
+      ]
+    },
+    "OTP": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OTP",
+      "type": "object",
+      "description": "Represents a One-Time Password (OTP) sent to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OTP entry."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number the OTP was sent to."
+        },
+        "otpCode": {
+          "type": "string",
+          "description": "The OTP code that was sent."
+        },
+        "expirationTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the OTP expires.",
+          "format": "date-time"
+        },
+        "isUsed": {
+          "type": "boolean",
+          "description": "Indicates if the OTP has been used."
+        }
+      },
+      "required": [
+        "id",
+        "phoneNumber",
+        "otpCode",
+        "expirationTimestamp",
+        "isUsed"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous",
+      "phone"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/voters/{voterId}",
+        "definition": {
+          "entityName": "Voter",
+          "schema": {
+            "$ref": "#/backend/entities/Voter"
+          },
+          "description": "Stores voter profiles. Authorization is based on path-based ownership (request.auth.uid == voterId).",
+          "params": [
+            {
+              "name": "voterId",
+              "description": "The unique identifier of the voter."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Stores admin profiles. Authorization is based on path-based ownership (request.auth.uid == adminId).",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier of the admin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/candidates/{candidateId}",
+        "definition": {
+          "entityName": "Candidate",
+          "schema": {
+            "$ref": "#/backend/entities/Candidate"
+          },
+          "description": "Stores candidate information. This is a public collection.",
+          "params": [
+            {
+              "name": "candidateId",
+              "description": "The unique identifier of the candidate."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/elections/{electionId}",
+        "definition": {
+          "entityName": "Election",
+          "schema": {
+            "$ref": "#/backend/entities/Election"
+          },
+          "description": "Stores election details, including a list of candidate IDs. This is a public collection.",
+          "params": [
+            {
+              "name": "electionId",
+              "description": "The unique identifier of the election."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/elections/{electionId}/votes/{voteId}",
+        "definition": {
+          "entityName": "Vote",
+          "schema": {
+            "$ref": "#/backend/entities/Vote"
+          },
+          "description": "Stores votes cast in a specific election. The voterId is denormalized into each vote document to ensure authorization independence. A voter can only cast one vote in an election. Includes denormalized voterId field.",
+          "params": [
+            {
+              "name": "electionId",
+              "description": "The unique identifier of the election."
+            },
+            {
+              "name": "voteId",
+              "description": "The unique identifier of the vote."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/otps/{otpId}",
+        "definition": {
+          "entityName": "OTP",
+          "schema": {
+            "$ref": "#/backend/entities/OTP"
+          },
+          "description": "Stores one-time passwords for phone number verification.  Authorization rules will verify that the phoneNumber in the request matches the phone number associated with the OTP and that the OTP is not used or expired.",
+          "params": [
+            {
+              "name": "otpId",
+              "description": "The unique identifier of the OTP."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a secure and scalable decentralized voting application (VoteChain). It prioritizes authorization independence and simplifies security rules by denormalizing authorization data. The structure also enables secure list operations.\n\n*   **`/voters/{voterId}`:** Stores voter profiles.  Authorization is based on path-based ownership (`request.auth.uid == voterId`).\n*   **`/admins/{adminId}`:** Stores admin profiles.  Authorization is based on path-based ownership (`request.auth.uid == adminId`).\n*   **`/candidates/{candidateId}`:** Stores candidate information. This is a public collection.\n*   **`/elections/{electionId}`:** Stores election details, including a list of candidate IDs. This is a public collection.\n*   **`/elections/{electionId}/votes/{voteId}`:** Stores votes cast in a specific election. The `voterId` is denormalized into each vote document to ensure authorization independence.  A voter can only cast one vote in an election. Rules will enforce `request.auth.uid == resource.data.voterId`.\n*   **`/otps/{otpId}`:** Stores one-time passwords for phone number verification.  Authorization rules will verify that the `phoneNumber` in the request matches the phone number associated with the OTP and that the OTP is not used or expired.\n\n**Authorization Independence and QAPs:**\n\nAuthorization independence is achieved by the denormalization of the voter id. This avoids the need for `get()` calls to parent documents to verify voter identity, allowing for atomic operations.  The elections and candidates are stored in root collections, enabling simple `list` operations, and admin and voter data segregation simplifies rules for managing these entities.\n\n**How Structure Achieves Core Design Principles:**\n\n*   **Authorization Independence:** Achieved through the denormalization of the voter id.\n*   **Clarity of Intent:** Clear naming conventions and structural segregation make authorization intent explicit.\n*   **DBAC:** Roles are implicit based on document ownership and existence in the respective admin/voter collections.\n*   **QAPs:** Enabled by separating public and private data into different collections and using a membership map pattern for collaborative access."
+  }
+}

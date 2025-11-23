@@ -1,0 +1,28 @@
+{
+  "placeholderImages": [
+    {
+      "id": "candidate-1",
+      "description": "A portrait of a political candidate.",
+      "imageUrl": "https://picsum.photos/seed/c1/400/400",
+      "imageHint": "politician portrait"
+    },
+    {
+      "id": "candidate-2",
+      "description": "A portrait of a political candidate.",
+      "imageUrl": "https://picsum.photos/seed/c2/400/400",
+      "imageHint": "candidate photo"
+    },
+    {
+      "id": "candidate-3",
+      "description": "A portrait of a political candidate.",
+      "imageUrl": "https://picsum.photos/seed/c3/400/400",
+      "imageHint": "official portrait"
+    },
+    {
+      "id": "candidate-4",
+      "description": "A portrait of a political candidate.",
+      "imageUrl": "https://picsum.photos/seed/c4/400/400",
+      "imageHint": "person smiling"
+    }
+  ]
+}
