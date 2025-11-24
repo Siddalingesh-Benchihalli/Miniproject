@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart2, Users, UserPlus, Shield, Megaphone, LayoutDashboard, Map, Workflow } from 'lucide-react';
+import { BarChart2, Users, UserPlus, Shield, Megaphone, LayoutDashboard, Map } from 'lucide-react';
 
 import {
   SidebarProvider,
